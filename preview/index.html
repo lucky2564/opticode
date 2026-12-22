@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Code Writer — Your Personal AI Programming Assistant</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#6366f1" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f19; --bg-card: #131b2e; --bg-input: #0e1424;
+      --border: rgba(148,163,184,0.16); --border-strong: rgba(148,163,184,0.3);
+      --text: #f1f5f9; --muted: #94a3b8; --dim: #64748b;
+      --primary: #6366f1; --cyan: #22d3ee; --emerald: #10b981; --amber: #f59e0b; --rose: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; color: var(--text); font-family: 'Inter', system-ui, sans-serif; min-height: 100vh;
+      background: radial-gradient(circle at 15% 0%, rgba(99,102,241,0.18), transparent 40%),
+                  radial-gradient(circle at 85% 5%, rgba(34,211,238,0.12), transparent 36%), var(--bg);
+    }
+    .shell { max-width: 1100px; margin: 0 auto; padding: 20px 20px 64px; }
+    .header {
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+      padding: 14px 18px; background: rgba(17,24,39,0.82); border: 1px solid var(--border);
+      border-radius: 14px; margin-bottom: 28px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center;
+      background: linear-gradient(135deg, #6366f1, #22d3ee); font-weight: 800; font-size: 18px;
+    }
+    .brand h1 { margin: 0; font-size: 1.18rem; }
+    .brand p { margin: 2px 0 0; font-size: 0.79rem; color: var(--muted); }
+    .tabs { display: flex; gap: 5px; background: var(--bg-input); padding: 4px; border-radius: 11px; border: 1px solid var(--border); }
+    .tab {
+      border: none; background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 8px;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    }
+    .tab.active { background: var(--primary); color: #fff; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 600; border: 1px solid rgba(245,158,11,0.35);
+      background: rgba(245,158,11,0.12); color: #fcd34d;
+    }
+    .pill.live { border-color: rgba(16,185,129,0.35); background: rgba(16,185,129,0.12); color: #6ee7b7; }
+    .hero { text-align: center; margin-bottom: 22px; }
+    .hero h2 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.03em; }
+    .hero p { margin: 8px auto 0; max-width: 620px; color: var(--muted); font-size: 0.95rem; }
+    .mode-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 22px; }
+    .mode-card {
+      text-align: left; padding: 18px 20px; border-radius: 14px; background: var(--bg-card);
+      border: 1px solid var(--border); color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 14px;
+    }
+    .mode-card.active {
+      background: linear-gradient(135deg, rgba(99,102,241,0.22), rgba(34,211,238,0.08));
+      border-color: rgba(99,102,241,0.75);
+    }
+    .mode-icon {
+      width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center;
+      background: rgba(148,163,184,0.12); font-size: 18px;
+    }
+    .mode-card.active .mode-icon { background: var(--primary); }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 22px; margin-bottom: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .mpill {
+      padding: 7px 13px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--bg-input); color: var(--muted); font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    }
+    .mpill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+    select, input, textarea {
+      background: var(--bg-input); color: var(--text); border: 1px solid var(--border);
+      border-radius: 9px; padding: 8px 11px; font-size: 0.86rem; font-family: inherit; outline: none;
+    }
+    textarea { width: 100%; min-height: 140px; resize: vertical; line-height: 1.55; padding: 13px; }
+    textarea.mono { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; }
+    .chip {
+      background: rgba(99,102,241,0.12); border: 1px solid rgba(99,102,241,0.28); color: #c7d2fe;
+      font-size: 0.76rem; padding: 5px 10px; border-radius: 999px; cursor: pointer;
+    }
+    .btn {
+      display: inline-flex; align-items: center; gap: 7px; border: 1px solid transparent;
+      border-radius: 9px; padding: 10px 18px; font-size: 0.87rem; font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; }
+    .btn-sec { background: var(--bg-input); color: var(--text); border-color: var(--border); }
+    .btn-danger { background: rgba(244,63,94,0.12); color: #fda4af; border-color: rgba(244,63,94,0.35); }
+    .btn-sm { padding: 6px 11px; font-size: 0.78rem; }
+    .sec-box {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: 11px; padding: 14px 16px; margin-bottom: 12px;
+    }
+    .sec-box h4 { margin: 0 0 7px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cyan); }
+    .sec-box p { margin: 0; font-size: 0.9rem; line-height: 1.58; white-space: pre-wrap; }
+    .code-wrap { border: 1px solid var(--border-strong); border-radius: 11px; overflow: hidden; margin-bottom: 14px; background: #070b14; }
+    .code-head {
+      display: flex; align-items: center; justify-content: space-between; padding: 9px 13px;
+      background: #0f172a; border-bottom: 1px solid var(--border); font-size: 0.78rem; color: var(--muted);
+    }
+    pre { margin: 0; padding: 15px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; line-height: 1.6; }
+    .warn {
+      background: rgba(245,158,11,0.09); border: 1px solid rgba(245,158,11,0.28); color: #fde68a;
+      padding: 10px 13px; border-radius: 9px; font-size: 0.81rem; margin-bottom: 14px;
+    }
+    .ok {
+      background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.35); color: #a7f3d0;
+      padding: 10px 13px; border-radius: 9px; font-size: 0.82rem; margin-bottom: 14px;
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    .stat { background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .stat .l { font-size: 0.73rem; color: var(--muted); text-transform: uppercase; }
+    .stat .v { font-size: 1.45rem; font-weight: 800; margin-top: 5px; }
+    .step { background: var(--bg-input); border: 1px solid var(--border); border-radius: 10px; padding: 11px; font-size: 0.8rem; }
+    .step.success { border-color: rgba(16,185,129,0.45); }
+    .provider-card { background: var(--bg-input); border: 1px solid var(--border); border-radius: 12px; padding: 15px; margin-bottom: 12px; }
+    .hidden { display: none; }
+    @media (max-width: 780px) { .mode-cards, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon">&lt;/&gt;</div>
+        <div>
+          <h1>AI Code Writer</h1>
+          <p>Your personal AI programming assistant</p>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="workspace">Workspace</button>
+        <button class="tab" data-tab="admin">Admin Panel</button>
+        <button class="tab" data-tab="history">History</button>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <a href="/api/download-app" download="ai-code-writer-app.zip" class="btn btn-sec btn-sm" style="text-decoration:none" title="Download full app package (excludes private API keys)">⬇ Download App</a>
+        <div id="statusPill" class="pill">● Demo Mode</div>
+      </div>
+    </header>
+
+    <main id="tab-workspace">
+      <div class="hero">
+        <h2>Try your AI Coding Assistant</h2>
+        <p>Generate clean code, fix errors, or understand complex code in English, Hindi, or Hinglish — powered by OpenAI, Google Gemini, and Anthropic Claude.</p>
+      </div>
+
+      <div class="mode-cards">
+        <button class="mode-card active" data-mode="generate">
+          <div class="mode-icon">✨</div>
+          <div><strong>Generate</strong><div style="font-size:.82rem;color:var(--muted)">New code</div></div>
+        </button>
+        <button class="mode-card" data-mode="fix">
+          <div class="mode-icon">🛠</div>
+          <div><strong>Fix Code</strong><div style="font-size:.82rem;color:var(--muted)">Fix errors</div></div>
+        </button>
+        <button class="mode-card" data-mode="explain">
+          <div class="mode-icon">📖</div>
+          <div><strong>Explain</strong><div style="font-size:.82rem;color:var(--muted)">Learn code</div></div>
+        </button>
+      </div>
+
+      <section class="card">
+        <div class="row">
+          <div class="pills">
+            <button class="mpill active" data-mode="generate">Generate Code</button>
+            <button class="mpill" data-mode="fix">Fix Code</button>
+            <button class="mpill" data-mode="explain">Explain Code</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select id="langSelect"></select>
+            <select id="replyLangSelect">
+              <option>Auto</option><option>English</option><option>Hindi</option><option>Hinglish</option>
+            </select>
+          </div>
+        </div>
+
+        <textarea id="promptInput" placeholder="e.g., simple sum of two no. in python">simple sum of two no. in python</textarea>
+        <div id="errorWrap" class="hidden" style="margin-top:10px">
+          <input id="errorInput" style="width:100%" placeholder="Optional: Paste your error message or stack trace..." />
+        </div>
+
+        <div class="row" style="margin-top:12px;margin-bottom:0">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+            <span style="font-size:.75rem;color:var(--dim)">Examples:</span>
+            <button class="chip" data-ex="simple sum of two no. in python">sum of two no. in python</button>
+            <button class="chip" data-ex="def add(a, b)\n    return a + b\nprint(add(5))" data-m="fix">Fix Python bug</button>
+            <button class="chip" data-ex="squares = [n*n for n in range(10) if n % 2 == 0]\nprint(squares)" data-m="explain">Explain list comprehension</button>
+          </div>
+          <button id="submitBtn" class="btn btn-primary">Submit to AI →</button>
+        </div>
+      </section>
+
+      <div id="resultArea"></div>
+    </main>
+
+    <main id="tab-admin" class="hidden">
+      <div id="adminNotice"></div>
+      <div class="grid-4" id="adminStats"></div>
+      <section class="card">
+        <div class="row">
+          <div>
+            <h3 style="margin:0">3-LLM Provider Configuration</h3>
+            <p style="margin:4px 0 0;font-size:.83rem;color:var(--muted)">API keys are stored securely on the backend only and masked in this UI.</p>
+          </div>
+          <button id="saveAdminBtn" class="btn btn-primary">Save Settings</button>
+        </div>
+        <div id="providersWrap"></div>
+        <div class="row" style="margin-top:14px">
+          <label style="font-size:.85rem;color:var(--muted)">
+            Primary Model:
+            <select id="primarySelect">
+              <option value="openai">OpenAI</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="claude">Anthropic Claude</option>
+            </select>
+          </label>
+          <label style="font-size:.85rem;color:var(--muted)">
+            Fallback:
+            <select id="fallbackSelect">
+              <option value="">None</option>
+              <option value="openai">OpenAI</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="claude">Anthropic Claude</option>
+            </select>
+          </label>
+          <label style="font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:6px">
+            <input type="checkbox" id="costOptCheck" checked /> Smart Cost Optimization
+          </label>
+        </div>
+      </section>
+    </main>
+
+    <main id="tab-history" class="hidden">
+      <section class="card">
+        <div class="row">
+          <h3 style="margin:0">Prompt History</h3>
+          <button id="clearHistoryBtn" class="btn btn-danger btn-sm">Clear History</button>
+        </div>
+        <div id="historyList"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const LANGS = ["Auto","Python","JavaScript","TypeScript","Java","C","C++","C#","PHP","HTML","CSS","SQL","Kotlin","Swift","Go","Rust","Ruby","Dart"];
+    const EXTS = {Python:"py",JavaScript:"js",TypeScript:"ts",Java:"java",C:"c","C++":"cpp","C#":"cs",PHP:"php",HTML:"html",CSS:"css",SQL:"sql",Kotlin:"kt",Swift:"swift",Go:"go",Rust:"rs",Ruby:"rb",Dart:"dart"};
+    const langSel = document.getElementById("langSelect");
+    LANGS.forEach(l => { const o = document.createElement("option"); o.textContent = l; langSel.appendChild(o); });
+
+    let mode = "generate";
+    let adminConfig = null;
+    let historyItems = JSON.parse(localStorage.getItem("acw_hist") || "[]");
+
+    function setMode(m) {
+      mode = m;
+      document.querySelectorAll("[data-mode]").forEach(el => el.classList.toggle("active", el.dataset.mode === m));
+      document.getElementById("errorWrap").classList.toggle("hidden", m !== "fix");
+      document.getElementById("promptInput").classList.toggle("mono", m !== "generate");
+    }
+
+    document.querySelectorAll("[data-mode]").forEach(el => el.addEventListener("click", () => setMode(el.dataset.mode)));
+    document.querySelectorAll(".chip").forEach(ch => ch.addEventListener("click", () => {
+      if (ch.dataset.m) setMode(ch.dataset.m);
+      document.getElementById("promptInput").value = ch.dataset.ex.replace(/\\n/g, "\n");
+    }));
+
+    document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+      document.querySelectorAll(".tab").forEach(b => b.classList.toggle("active", b === t));
+      ["workspace","admin","history"].forEach(name => document.getElementById("tab-" + name).classList.toggle("hidden", name !== t.dataset.tab));
+      if (t.dataset.tab === "admin") loadAdmin();
+      if (t.dataset.tab === "history") renderHistory();
+    }));
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    }
+
+    async function refreshHealth() {
+      const res = await fetch("/api/health");
+      const h = await res.json();
+      const pill = document.getElementById("statusPill");
+      pill.textContent = h.demoMode ? "● Demo Mode" : `● ${h.activeProviders.length} Live LLM(s)`;
+      pill.classList.toggle("live", !h.demoMode);
+    }
+
+    function renderResult(data) {
+      const r = data.result || {};
+      const lang = r.programmingLanguage || "Python";
+      const code = r.code || "";
+      const sections = data.mode === "generate"
+        ? [["Understanding", r.understanding], ["CODE", code], ["Code Explanation", r.explanation], ["Dependencies", r.dependencies], ["How to Run", r.howToRun]]
+        : data.mode === "fix"
+        ? [["Error Analysis", r.errorAnalysis], ["Identified Problems", r.identifiedProblems], ["CODE", code], ["Changes Made", r.changesMade], ["How to Run", r.howToRun]]
+        : [["Code Overview", r.codeOverview], ["CODE", code], ["Line-by-Line Explanation", r.lineByLine], ["Working Logic", r.workingLogic], ["Example", r.example], ["Expected Output (Predicted)", r.expectedOutput]];
+
+      const html = `
+        <section class="card">
+          <div class="row">
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+              <span class="pill live">${esc(lang)}</span>
+              <span class="pill">${esc(data.mode.toUpperCase())}</span>
+              <span class="pill">${data.demoMode ? "Demo Mode" : `${data.totalLatencyMs} ms`}</span>
+            </div>
+            <button class="btn btn-sec btn-sm" id="regenBtn">↻ Regenerate Code</button>
+          </div>
+          <div class="warn">⚠ ${esc(data.disclaimer)}</div>
+          <div class="sec-box"><h4>Original Prompt</h4><p>${esc(data.originalPrompt)}</p></div>
+          ${sections.map(([title, body]) => title === "CODE" ? `
+            <div class="code-wrap">
+              <div class="code-head">
+                <span>${esc(data.mode === "fix" ? "Corrected Code" : data.mode === "explain" ? "Analyzed Code" : "Generated Code")} (${esc(lang)})</span>
+                <div style="display:flex;gap:6px">
+                  <button class="btn btn-sec btn-sm" id="copyBtn">Copy Code</button>
+                  <button class="btn btn-sec btn-sm" id="dlBtn">Download Code</button>
+                </div>
+              </div>
+              <pre><code>${esc(body)}</code></pre>
+            </div>` : body ? `<div class="sec-box"><h4>${esc(title)}</h4><p>${esc(body)}</p></div>` : "").join("")}
+          <div style="font-size:.75rem;color:var(--muted);text-transform:uppercase;margin-top:12px">3-LLM Pipeline Trace</div>
+          <div class="grid-3">
+            ${(data.steps || []).map(s => `
+              <div class="step ${esc(s.status)}">
+                <strong>${esc(s.providerName)}</strong>
+                <div style="color:var(--muted);font-size:.73rem">${esc(s.roleLabel)} · ${esc(s.model)} · ${s.latencyMs || 0}ms</div>
+              </div>`).join("")}
+          </div>
+        </section>`;
+      document.getElementById("resultArea").innerHTML = html;
+      document.getElementById("copyBtn").onclick = () => {
+        navigator.clipboard?.writeText(code);
+        document.getElementById("copyBtn").textContent = "Copied ✓";
+      };
+      document.getElementById("dlBtn").onclick = () => {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([code], { type: "text/plain" }));
+        a.download = `ai-code-${data.mode}.${EXTS[lang] || "txt"}`;
+        a.click();
+      };
+      document.getElementById("regenBtn").onclick = submitPrompt;
+    }
+
+    async function submitPrompt() {
+      const btn = document.getElementById("submitBtn");
+      btn.disabled = true; btn.textContent = "Processing...";
+      try {
+        const res = await fetch("/api/code", {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            mode,
+            prompt: document.getElementById("promptInput").value,
+            errorMessage: document.getElementById("errorInput").value,
+            language: langSel.value,
+            responseLanguage: document.getElementById("replyLangSelect").value,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed");
+        renderResult(data);
+        historyItems.unshift(data);
+        historyItems = historyItems.slice(0, 20);
+        localStorage.setItem("acw_hist", JSON.stringify(historyItems));
+      } catch (err) {
+        document.getElementById("resultArea").innerHTML = `<div class="warn">${esc(err.message)}</div>`;
+      } finally {
+        btn.disabled = false; btn.textContent = "Submit to AI →";
+      }
+    }
+
+    document.getElementById("submitBtn").addEventListener("click", submitPrompt);
+
+    async function loadAdmin() {
+      const [cRes, uRes] = await Promise.all([fetch("/api/admin/config"), fetch("/api/admin/usage")]);
+      adminConfig = await cRes.json();
+      const usage = await uRes.json();
+      const activeCount = Object.values(adminConfig.providers).filter(p => p.enabled && p.hasApiKey).length;
+      document.getElementById("adminStats").innerHTML = `
+        <div class="stat"><div class="l">Total Requests</div><div class="v">${usage.totalRequests}</div></div>
+        <div class="stat"><div class="l">Total Tokens</div><div class="v">${usage.totalTokens}</div></div>
+        <div class="stat"><div class="l">Est. Cost</div><div class="v">$${Number(usage.totalCostUsd).toFixed(4)}</div></div>
+        <div class="stat"><div class="l">Active LLMs</div><div class="v">${activeCount} / 3</div></div>`;
+      document.getElementById("primarySelect").value = adminConfig.primaryProvider;
+      document.getElementById("fallbackSelect").value = adminConfig.fallbackProvider;
+      document.getElementById("costOptCheck").checked = adminConfig.costOptimization;
+      document.getElementById("providersWrap").innerHTML = ["openai","gemini","claude"].map(id => {
+        const p = adminConfig.providers[id];
+        return `<div class="provider-card">
+          <div class="row" style="margin-bottom:8px">
+            <div><strong>${esc(p.name)}</strong> <span class="pill" style="margin-left:6px">${esc(p.roleLabel)}</span></div>
+            <label style="font-size:.82rem"><input type="checkbox" id="en-${id}" ${p.enabled ? "checked" : ""}/> Enabled</label>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:10px">
+            <input id="mod-${id}" value="${esc(p.model)}" placeholder="Model ID" />
+            <input id="key-${id}" type="password" placeholder="${p.hasApiKey ? "Saved: " + p.maskedApiKey : "Paste API Key (backend only)"}" />
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    document.getElementById("saveAdminBtn").addEventListener("click", async () => {
+      const providers = {};
+      ["openai","gemini","claude"].forEach(id => {
+        providers[id] = {
+          enabled: document.getElementById("en-" + id).checked,
+          model: document.getElementById("mod-" + id).value,
+        };
+        const k = document.getElementById("key-" + id).value.trim();
+        if (k) providers[id].apiKey = k;
+      });
+      await fetch("/api/admin/config", {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          primaryProvider: document.getElementById("primarySelect").value,
+          fallbackProvider: document.getElementById("fallbackSelect").value,
+          costOptimization: document.getElementById("costOptCheck").checked,
+          providers,
+        }),
+      });
+      document.getElementById("adminNotice").innerHTML = `<div class="ok">Settings saved securely on backend.</div>`;
+      refreshHealth(); loadAdmin();
+    });
+
+    function renderHistory() {
+      const el = document.getElementById("historyList");
+      if (!historyItems.length) { el.innerHTML = `<p style="color:var(--muted)">No history yet.</p>`; return; }
+      el.innerHTML = historyItems.map((h, i) => `
+        <div class="sec-box" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+          <div><span class="pill live">${esc(h.result?.programmingLanguage || "Code")}</span> <strong>${esc(h.mode)}</strong> — ${esc((h.originalPrompt || "").slice(0, 70))}</div>
+          <button class="btn btn-sec btn-sm" onclick="openHist(${i})">Open</button>
+        </div>`).join("");
+    }
+    window.openHist = (i) => {
+      document.querySelector('[data-tab="workspace"]').click();
+      renderResult(historyItems[i]);
+    };
+    document.getElementById("clearHistoryBtn").addEventListener("click", () => {
+      historyItems = []; localStorage.setItem("acw_hist", "[]"); renderHistory();
+    });
+
+    refreshHealth();
+  </script>
+</body>
+</html>
