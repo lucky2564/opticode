@@ -51,8 +51,13 @@ const DEFAULT_CONFIG = {
 };
 
 function ensureDataDir() {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -159,8 +164,13 @@ export function saveConfig(patch) {
     }
   }
 
-  ensureDataDir();
-  fs.writeFileSync(CONFIG_FILE, JSON.stringify(current, null, 2), 'utf8');
+  if (ensureDataDir()) {
+    try {
+      fs.writeFileSync(CONFIG_FILE, JSON.stringify(current, null, 2), 'utf8');
+    } catch {
+      // Read-only filesystem (e.g., serverless)
+    }
+  }
   return current;
 }
 
@@ -215,14 +225,24 @@ export function recordUsage(entry) {
     ...entry,
   });
   data.logs = data.logs.slice(0, 200);
-  ensureDataDir();
-  fs.writeFileSync(USAGE_FILE, JSON.stringify(data, null, 2), 'utf8');
+  if (ensureDataDir()) {
+    try {
+      fs.writeFileSync(USAGE_FILE, JSON.stringify(data, null, 2), 'utf8');
+    } catch {
+      // Read-only filesystem (e.g., serverless)
+    }
+  }
   return data.logs[0];
 }
 
 export function resetUsage() {
-  ensureDataDir();
-  fs.writeFileSync(USAGE_FILE, JSON.stringify({ logs: [] }, null, 2), 'utf8');
+  if (ensureDataDir()) {
+    try {
+      fs.writeFileSync(USAGE_FILE, JSON.stringify({ logs: [] }, null, 2), 'utf8');
+    } catch {
+      // Read-only filesystem (e.g., serverless)
+    }
+  }
 }
 
 export function summarizeUsage(data = loadUsage()) {
